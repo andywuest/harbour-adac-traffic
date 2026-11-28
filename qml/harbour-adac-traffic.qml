@@ -55,23 +55,9 @@ ApplicationWindow {
         currentPage = page;
         Functions.log("[ApplicationWindow] - reloadTrafficData - page : " + page);
         var backend = getDataBackend(Constants.BACKEND_ADAC);
-        disconnectSlots(backend);
-        connectSlots(backend);
         var state = (trafficDataSettings.country === Constants.COUNTRY_GERMANY) ? Constants.STATE_MAP_SEARCH[trafficDataSettings.state] : "";
         var country = Constants.COUNTRY_MAP[trafficDataSettings.country];
         backend.getTrafficData(country, state, trafficDataSettings.streetName, trafficDataSettings.showConstructionSites, page)
-    }
-
-    function connectSlots(backend) {
-        Functions.log("[ApplicationWindow] - connect slot " + backend);
-        backend.getTrafficDataResultAvailable.connect(getTrafficDataResultHandler);
-        backend.requestError.connect(errorResultHandler);
-    }
-
-    function disconnectSlots(backend) {
-        Functions.log("[ApplicationWindow] disconnect - slots");
-        backend.getTrafficDataResultAvailable.disconnect(getTrafficDataResultHandler);
-        backend.requestError.disconnect(errorResultHandler);
     }
 
     function getTrafficDataResultHandler(result) {
@@ -118,4 +104,19 @@ ApplicationWindow {
     initialPage: overviewPage
     cover: coverPage
     allowedOrientations: defaultAllowedOrientations
+
+    Connections {
+        target: getDataBackend(Constants.BACKEND_ADAC)
+
+        onGetTrafficDataResultAvailable: {
+            getTrafficDataResultHandler(reply);
+        }
+
+        onRequestError: {
+            errorResultHandler(errorMessage);
+        }
+
+    }
+
+
 }

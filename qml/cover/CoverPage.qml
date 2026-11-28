@@ -28,10 +28,6 @@ CoverBackground {
         trafficItemsCountText.text = (count < 0 ? "--" : "" + count);
     }
 
-    Component.onCompleted: {
-        app.trafficNewsCountChanged.connect(trafficNewsCountChangedResult);
-    }
-
     Column {
         anchors.fill: parent
         anchors.margins: Theme.paddingLarge
@@ -61,6 +57,15 @@ CoverBackground {
                 text: qsTr("traffic news items")
             }
 
+        }
+
+    }
+
+    Connections {
+        target: app
+
+        onTrafficNewsCountChanged: {
+            trafficNewsCountChangedResult(count);
         }
 
     }

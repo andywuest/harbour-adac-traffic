@@ -79,6 +79,7 @@ Page {
             trafficDataUpdateNotification.show(error);
             loading = false;
         }
+        Functions.log("[OverviewPage] - lastPage / loading: " + lastPage + "/" + loading);
     }
 
     onStatusChanged: {
@@ -89,12 +90,16 @@ Page {
             loading = true;
             settingsChanged = false;
             app.reloadTrafficData(1);
+        } else {
+            Functions.log("status : " + status);
+            Functions.log("settingsChanged : " + settingsChanged);
         }
     }
+
     // The effective value will be restricted by ApplicationWindow.allowedOrientations
     allowedOrientations: Orientation.All
+
     Component.onCompleted: {
-        app.trafficDataChanged.connect(trafficDataChanged);
         loading = true;
         app.reloadTrafficData(1);
     }
@@ -308,6 +313,15 @@ Page {
             NumberAnimation {
             }
 
+        }
+
+    }
+
+    Connections {
+        target: app
+
+        onTrafficDataChanged: {
+            trafficDataChanged(trafficData, error, lastUpdate, clearData, lastPage, currentPage, numberOfPages);
         }
 
     }
