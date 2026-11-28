@@ -2,3 +2,8 @@
 /.idea/
 /target/
 **/*_original.png
+/test/cpp/*.o
+**/*.moc
+**/moc_*.*
+**/Makefile
+**

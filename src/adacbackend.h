@@ -36,6 +36,9 @@ public:
     // signals for the qml part
     Q_SIGNAL void getTrafficDataResultAvailable(const QString &reply);
 
+private:
+  static QByteArray decompressGzip(const QByteArray &data);
+
 private slots:
   void handleGetTrafficDataFinished();
 
@@ -46,6 +49,10 @@ protected:
   QNetworkReply *executeGetRequest(const QUrl &url, const QString country, const QString state, const QString streetName, bool showConstructionSites, int page);
   void connectErrorSlot(QNetworkReply *reply);
   QString processSearchResult(QByteArray searchReply);
+
+#ifdef UNIT_TEST
+  friend class WatchlistTests;
+#endif
 
 };
 

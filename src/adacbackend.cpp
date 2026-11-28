@@ -24,9 +24,7 @@
 #include <cstring>
 #include <zlib.h>
 
-namespace {
-
-QByteArray decompressGzip(const QByteArray &data) {
+QByteArray ADACBackend::decompressGzip(const QByteArray &data) {
   // only gzip data carries the magic bytes 0x1f 0x8b - this also prevents
   // double decompression in case QNetworkReply already handled it
   if (data.size() < 2 || static_cast<unsigned char>(data.at(0)) != 0x1f ||
@@ -64,8 +62,6 @@ QByteArray decompressGzip(const QByteArray &data) {
   inflateEnd(&stream);
   return result;
 }
-
-} // namespace
 
 ADACBackend::ADACBackend(QNetworkAccessManager *manager, QObject *parent) : QObject(parent)
 {
