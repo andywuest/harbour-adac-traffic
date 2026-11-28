@@ -46,18 +46,28 @@ Page {
         trafficDataPresent = false;
         incidentsHeader.description = Functions.resolveCountryName(trafficDataSettings.country) + ": " + (trafficDataSettings.state > 0 ? Constants.STATE_MAP[trafficDataSettings.state] : "") + (trafficDataSettings.streetName.length > 0 ? " '" + trafficDataSettings.streetName + "'" : "");
         if (!errorOccured) {
-            var trafficNewsItem = result.data.trafficNewsLegacy;
+            var trafficNewsItem = result.data.trafficNews;
             trafficDataPresent = (trafficNewsItem.items.length > 0);
             for (var i = 0; i < trafficNewsItem.items.length; i++) {
                 var trafficIncident = trafficNewsItem.items[i];
-                // add missing json elements - to prevent breaking of rendering
-                if (!trafficIncident.timeLoss)
-                    trafficIncident.timeLoss = "";
+                // map the current API fields to the fields used by the delegate
+                trafficIncident.street = trafficIncident.roadNumber || "";
+                trafficIncident.details = trafficIncident.detail || "";
+                trafficIncident.timeLoss = trafficIncident.delay || "";
+                var typeHint = (trafficIncident.length || "") + " " + trafficIncident.details;
+                trafficIncident.image = { defaultImageUrls: [typeHint] };
+
+                if (!trafficIncident.headlineDirection) {
+                    trafficIncident.headlineDirection = {
+                        from: trafficIncident.headline || "",
+                        to: ""
+                    };
+                }
 
                 if (!trafficIncident.streetSign) {
                     trafficIncident.streetSign = {
                     };
-                    trafficIncident.streetSign.country = "";
+                    trafficIncident.streetSign.country = trafficIncident.country || "";
                 }
                 trafficIncidentsModel.append(trafficIncident);
             }

@@ -20,6 +20,8 @@
 
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QStringList>
+#include <QUrlQuery>
 
 #include <cstring>
 #include <zlib.h>
@@ -119,7 +121,7 @@ QNetworkReply *ADACBackend::executePostRequest(const QUrl &url, const QString co
 
   QString postBody(ADAC_POST_BODY);
 
-  QString postBodyString = postBody.arg(country, state, streetName, showConstructionSites ? "true" : "false", QString::number(page));
+  QString postBodyString = postBody.arg(country, state, streetName, QString::number(page), ADAC_SHA256_HASH);
 
   QByteArray finalPostBody = postBodyString.toUtf8();
 
@@ -136,16 +138,24 @@ QNetworkReply *ADACBackend::executeGetRequest(const QUrl &url, const QString cou
   qDebug() << " showConstructionSites : " << showConstructionSites;
   qDebug() << " page : " << page;
 
-  QString requestUrl(ADAC_GET_URL);
-  requestUrl.replace("{country}", country);
-  requestUrl.replace("{state}", state);
-  requestUrl.replace("{street}", QString::fromUtf8(QUrl::toPercentEncoding(streetName)));
-  requestUrl.replace("{constructionSites}", showConstructionSites ? "true" : "false");
-  requestUrl.replace("{pageNumber}", QString::number(page));
+  QUrl requestUrl(QString::fromUtf8(ADAC_GET_URL));
+  QUrlQuery query(requestUrl);
+  QStringList queryItems;
 
-  qDebug() << "url : " << requestUrl;
+  for (auto item : query.queryItems()) {
+    item.second.replace("{country}", country);
+    item.second.replace("{state}", state);
+    item.second.replace("{street}", streetName);
+    item.second.replace("{pageNumber}", QString::number(page));
+    item.second.replace("{sha256Hash}", ADAC_SHA256_HASH);
+    queryItems << item.first + "=" +
+                      QString::fromUtf8(QUrl::toPercentEncoding(item.second));
+  }
+  requestUrl.setQuery(queryItems.join("&"), QUrl::TolerantMode);
 
-  QNetworkRequest request{QUrl(requestUrl)};
+  qDebug() << "url : " << requestUrl.toString(QUrl::FullyEncoded);
+
+  QNetworkRequest request{requestUrl};
   request.setHeader(QNetworkRequest::UserAgentHeader, USER_AGENT);
   request.setHeader(QNetworkRequest::ContentTypeHeader, MIME_TYPE_JSON);
   request.setRawHeader("Accept-Encoding", "gzip");

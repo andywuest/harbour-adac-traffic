@@ -21,9 +21,9 @@ import urllib.error
 import urllib.request
 
 BFF_URL = "https://www.adac.de/bff"
-OPERATION_NAME = "TrafficNewsLegacy"
+OPERATION_NAME = "TrafficNews"
 # Persisted query hash as used by the ADAC web frontend (@apollo/client)
-HASH = "944138708dd320c402fd63d04bc7254b18c94dfdc1ffd6b264a5e2bbb6674e41"
+HASH = "8dac4f1d4f95b29d1e44052f9d0ab45856e088c4523d652031abcf8346e2d7e7"
 
 FEDERAL_STATES = [
     "BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV",
@@ -31,15 +31,14 @@ FEDERAL_STATES = [
 ]
 
 
-def build_payload(country, federal_state, street, show_construction_sites, page_number):
+def build_payload(country, federal_state, street, page_number):
     return {
         "operationName": OPERATION_NAME,
         "variables": {
             "filter": {
                 "country": country,
                 "federalState": federal_state,
-                "street": street,
-                "showConstructionSites": show_construction_sites,
+                "highway": street,
                 "pageNumber": page_number,
             }
         },
@@ -56,9 +55,8 @@ def build_payload(country, federal_state, street, show_construction_sites, page_
     }
 
 
-def fetch_traffic_news(country, federal_state, street, show_construction_sites, page_number):
-    payload = build_payload(country, federal_state, street,
-                            show_construction_sites, page_number)
+def fetch_traffic_news(country, federal_state, street, page_number):
+    payload = build_payload(country, federal_state, street, page_number)
     request = urllib.request.Request(
         BFF_URL,
         data=json.dumps(payload).encode("utf-8"),
@@ -75,19 +73,19 @@ def fetch_traffic_news(country, federal_state, street, show_construction_sites, 
 
 def item_summary(item):
     direction = item.get("headlineDirection")
-    if direction:
-        headline = "%s %s -> %s" % (item.get("street", ""),
-                                    direction.get("from", ""),
+    road = item.get("roadNumber") or item.get("street") or ""
+    if direction and (direction.get("from") or direction.get("to")):
+        headline = "%s %s -> %s" % (road, direction.get("from", ""),
                                     direction.get("to", ""))
     else:
-        headline = item.get("headlineNonDirection", item.get("street", ""))
-    caption = (item.get("image") or {}).get("caption", "")
-    details = item.get("details", "")
+        headline = item.get("headline") or item.get("headlineNonDirection") or road
+    caption = (item.get("image") or {}).get("caption") or item.get("length") or ""
+    details = item.get("detail") or item.get("details") or ""
     return headline, caption, details
 
 
 def print_human(result):
-    traffic = result.get("data", {}).get("trafficNewsLegacy", {})
+    traffic = result.get("data", {}).get("trafficNews", {})
     items = traffic.get("items", [])
     print("%d traffic message(s), %d on this page" % (traffic.get("size", 0), len(items)))
     print()
@@ -99,7 +97,7 @@ def print_human(result):
             print(headline)
         if details:
             print("  %s" % details)
-        time_loss = item.get("timeLoss")
+        time_loss = item.get("timeLoss") or item.get("delay")
         if time_loss:
             print("  Time loss: %s" % time_loss)
         print()
@@ -119,7 +117,7 @@ def main(argv=None):
     parser.add_argument("--page", type=int, default=1,
                         help="Page number (default: 1)")
     parser.add_argument("--construction-sites", action="store_true",
-                        help="Include construction sites (default: off)")
+                        help="Ignored: the current API no longer supports this filter")
     parser.add_argument("--json", action="store_true",
                         help="Print the raw JSON response")
     args = parser.parse_args(argv)
@@ -137,7 +135,7 @@ def main(argv=None):
 
     try:
         result = fetch_traffic_news(args.country.upper(), state, args.street,
-                                    args.construction_sites, args.page)
+                                    args.page)
     except urllib.error.HTTPError as error:
         print("HTTP error %d: %s" % (error.code, error.read().decode("utf-8", "replace")),
               file=sys.stderr)

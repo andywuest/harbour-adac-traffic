@@ -43,11 +43,11 @@ function determineIconPath(country, street) {
 
 // TODO vollstaending??
 function determineHeadlineText(headlineDirection) {
-    var result = "";
-    if (headlineDirection.from && headlineDirection.to) {
-        result += (headlineDirection.from + " \u2192 " + headlineDirection.to);
-    }
-    return result;
+    if (!headlineDirection)
+        return "";
+    if (headlineDirection.from && headlineDirection.to)
+        return headlineDirection.from + " \u2192 " + headlineDirection.to;
+    return headlineDirection.from || headlineDirection.to || "";
 }
 
 // TODO remove me
@@ -69,16 +69,19 @@ function determineHeadlineTextOld(headline, street) {
 function determineIncidentTypeIconPath(defaultImageUrls) {
     var incidentType = "";
     if (defaultImageUrls && defaultImageUrls.length > 0) {
-        var imageUrl =defaultImageUrls[0];
-        if (imageUrl.indexOf('_Stau_') !== -1) {
+        var imageUrl = defaultImageUrls[0].toLowerCase();
+        if (imageUrl.indexOf('stau') !== -1 || imageUrl.indexOf('verkehr') !== -1) {
             incidentType = "stau";
-        } else if (imageUrl.indexOf('-Map_') !== -1) {
-            incidentType = "verkehrsmeldung";
-        } else if (imageUrl.indexOf('_Baustelle_') !== -1) {
+        } else if (imageUrl.indexOf('baustelle') !== -1) {
             incidentType = "baustelle";
-        } else if (imageUrl.indexOf('_Vollsperrung_') !== -1) {
+        } else if (imageUrl.indexOf('sperrung') !== -1) {
             incidentType = "vollsperrung";
+        } else if (imageUrl.indexOf('map') !== -1 || imageUrl.indexOf('verkehrsmeldung') !== -1) {
+            incidentType = "verkehrsmeldung";
         }
+    }
+    if (incidentType === "") {
+        return "";
     }
     return "../icons/type/" + incidentType.toLowerCase() + ".png";
 }

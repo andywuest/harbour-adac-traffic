@@ -22,16 +22,17 @@ const char MIME_TYPE_JSON[] = "application/json";
 const char USER_AGENT[] = "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0";
 const char ADAC_URL[] = "https://www.adac.de/bff";
 
+const char ADAC_SHA256_HASH[] = "8dac4f1d4f95b29d1e44052f9d0ab45856e088c4523d652031abcf8346e2d7e7";
+
 const char ADAC_POST_BODY[] = R"(
 {
-  "operationName": "TrafficNewsLegacy",
+  "operationName": "TrafficNews",
   "variables": {
     "filter": {
       "country": "%1",
       "federalState": "%2",
-      "street": "%3",
-      "showConstructionSites": %4,
-      "pageNumber": %5
+      "highway": "%3",
+      "pageNumber": %4
     }
   },
   "extensions": {
@@ -41,12 +42,14 @@ const char ADAC_POST_BODY[] = R"(
     },
     "persistedQuery": {
       "version": 1,
-      "sha256Hash": "55e9b1be3d4f172ed4eab90e533609cd8e36546d40d84643ec5d1d96cb63c442"
+      "sha256Hash": "%5"
     }
   }
 }
 )";
 
-const char ADAC_GET_URL[] = "https://www.adac.de/bff/?operationName=TrafficNewsLegacy&variables=%7B%22filter%22%3A%7B%22country%22%3A%22{country}%22%2C%22federalState%22%3A%22{state}%22%2C%22street%22%3A%22{street}%22%2C%22showConstructionSites%22%3A{constructionSites}%2C%22pageNumber%22%3A{pageNumber}%7D%7D&extensions=%7B%22clientLibrary%22%3A%7B%22name%22%3A%22%40apollo%2Fclient%22%2C%22version%22%3A%224.1.9%22%7D%2C%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%22944138708dd320c402fd63d04bc7254b18c94dfdc1ffd6b264a5e2bbb6674e41%22%7D%7D";
+const char ADAC_GET_URL[] =
+    R"(https://www.adac.de/bff/?operationName=TrafficNews&variables={"filter":{"country":"{country}","federalState":"{state}","highway":"{street}","pageNumber":{pageNumber}}})"
+    R"(&extensions={"clientLibrary":{"name":"@apollo/client","version":"4.1.9"},"persistedQuery":{"version":1,"sha256Hash":"{sha256Hash}"}})";
 
 #endif // CONSTANTS_H
