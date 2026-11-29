@@ -169,7 +169,7 @@ Page {
                 width: parent.width - 2 * x
                 height: parent.height
                 spacing: Theme.paddingSmall
-                visible: (!trafficDataPresent && /*!loading*/ && !errorOccured)
+                visible: (!trafficDataPresent && /*!loading &&*/ !errorOccured)
 
                 Label {
                     topPadding: Theme.paddingLarge
@@ -306,7 +306,7 @@ Page {
         id: incidentsLoadingIndicator
 
         visible: false // loading
-        opacity: loading ? 1 : 0
+        opacity: 1 // loading ? 1 : 0
         height: parent.height
         width: parent.width
 
