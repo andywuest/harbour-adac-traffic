@@ -22,10 +22,11 @@ import "../js/functions.js" as Functions
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 
+
 Page {
     id: page
 
-    property bool loading: false
+    // property bool loading: false
     property bool errorOccured: false
     property bool trafficDataPresent: false
     property bool settingsChanged: false
@@ -36,7 +37,7 @@ Page {
         settingsChanged = true;
     }
 
-    function trafficDataChanged(result, error, date, clearData, lastPage, currentPage, numberOfPages) {
+    function applyTrafficDataChanges(result, error, date, clearData, lastPage, currentPage, numberOfPages) {
         Functions.log("[OverviewPage] - data has changed, error " + error + ", date : " + date + ", clearData : " + clearData);
         errorOccured = (error !== "");
         lastUpdate = new Date();
@@ -71,23 +72,23 @@ Page {
                 }
                 trafficIncidentsModel.append(trafficIncident);
             }
-            incidentsLoadingIndicator.loadingIndexLabelText = qsTr("(%1 / %2)").arg(currentPage).arg(numberOfPages);
-            if (lastPage)
-                loading = false;
+            // incidentsLoadingIndicator.loadingIndexLabelText = qsTr("(%1 / %2)").arg(currentPage).arg(numberOfPages);
+//            if (lastPage)
+//                loading = false;
 
         } else {
             trafficDataUpdateNotification.show(error);
-            loading = false;
+//            loading = false;
         }
-        Functions.log("[OverviewPage] - lastPage / loading: " + lastPage + "/" + loading);
+        // Functions.log("[OverviewPage] - lastPage / loading: " + lastPage + "/" + loading);
     }
 
     onStatusChanged: {
         Functions.log("[OverviewPage] - status changed.");
         if (status === PageStatus.Activating && settingsChanged) {
-            incidentsLoadingIndicator.loadingIndexLabelText = "";
+            // incidentsLoadingIndicator.loadingIndexLabelText = "";
             trafficDataPresent = false;
-            loading = true;
+            // loading = true;
             settingsChanged = false;
             app.reloadTrafficData(1);
         } else {
@@ -99,10 +100,10 @@ Page {
     // The effective value will be restricted by ApplicationWindow.allowedOrientations
     allowedOrientations: Orientation.All
 
-    Component.onCompleted: {
-        loading = true;
-        app.reloadTrafficData(1);
-    }
+//    Component.onCompleted: {
+//        loading = true;
+//        app.reloadTrafficData(1);
+//    }
 
     AppNotification {
         id: trafficDataUpdateNotification
@@ -135,7 +136,7 @@ Page {
             MenuItem {
                 text: qsTr("Reload Traffic Data")
                 onClicked: {
-                    loading = true;
+                    // loading = true;
                     errorOccured = false;
                     console.log(">>> streetName : " + trafficDataSettings.streetName);
                     app.reloadTrafficData(1);
@@ -168,7 +169,7 @@ Page {
                 width: parent.width - 2 * x
                 height: parent.height
                 spacing: Theme.paddingSmall
-                visible: (!trafficDataPresent && !loading && !errorOccured)
+                visible: (!trafficDataPresent && /*!loading*/ && !errorOccured)
 
                 Label {
                     topPadding: Theme.paddingLarge
@@ -304,7 +305,7 @@ Page {
     LoadingIndicator {
         id: incidentsLoadingIndicator
 
-        visible: loading
+        visible: false // loading
         opacity: loading ? 1 : 0
         height: parent.height
         width: parent.width
@@ -321,7 +322,7 @@ Page {
         target: app
 
         onTrafficDataChanged: {
-            trafficDataChanged(trafficData, error, lastUpdate, clearData, lastPage, currentPage, numberOfPages);
+            applyTrafficDataChanges(trafficData, error, lastUpdate, clearData, lastPage, currentPage, numberOfPages);
         }
 
     }
