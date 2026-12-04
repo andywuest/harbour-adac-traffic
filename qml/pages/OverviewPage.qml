@@ -100,10 +100,10 @@ Page {
     // The effective value will be restricted by ApplicationWindow.allowedOrientations
     allowedOrientations: Orientation.All
 
-//    Component.onCompleted: {
-//        loading = true;
-//        app.reloadTrafficData(1);
-//    }
+    Component.onCompleted: {
+        // loading = true;
+        app.reloadTrafficData(1);
+    }
 
     AppNotification {
         id: trafficDataUpdateNotification
@@ -167,7 +167,6 @@ Page {
 
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                height: parent.height
                 spacing: Theme.paddingSmall
                 visible: (!trafficDataPresent && /*!loading &&*/ !errorOccured)
 
@@ -188,7 +187,6 @@ Page {
 
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                height: parent.height
                 spacing: Theme.paddingSmall
                 visible: errorOccured
 

@@ -44,6 +44,7 @@ ApplicationWindow {
         property string streetName: ""
     }
 
+    // TODO check if needed
     function getDataBackend(backendId) {
         if (Constants.BACKEND_ADAC === backendId) {
             Functions.log("[ApplicationWindow] - backend is : " + adacBackend);
@@ -54,10 +55,9 @@ ApplicationWindow {
     function reloadTrafficData(page) {
         currentPage = page;
         Functions.log("[ApplicationWindow] - reloadTrafficData - page : " + page);
-        var backend = getDataBackend(Constants.BACKEND_ADAC);
         var state = (trafficDataSettings.country === Constants.COUNTRY_GERMANY) ? Constants.STATE_MAP_SEARCH[trafficDataSettings.state] : "";
         var country = Constants.COUNTRY_MAP[trafficDataSettings.country];
-        backend.getTrafficData(country, state, trafficDataSettings.streetName, trafficDataSettings.showConstructionSites, page)
+        adacBackend.getTrafficData(country, state, trafficDataSettings.streetName, trafficDataSettings.showConstructionSites, page)
     }
 
     function getTrafficDataResultHandler(result) {
@@ -106,7 +106,7 @@ ApplicationWindow {
     allowedOrientations: defaultAllowedOrientations
 
     Connections {
-        target: getDataBackend(Constants.BACKEND_ADAC)
+        target: adacBackend
 
         onGetTrafficDataResultAvailable: {
             getTrafficDataResultHandler(reply);
